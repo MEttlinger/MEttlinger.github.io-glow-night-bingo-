@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Glow Night Bingo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at top, #ffeeff, #000018);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .wrapper {
+      max-width: 900px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    h1 {
+      margin-bottom: 0.25rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 1.8rem;
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      opacity: 0.9;
+      margin-bottom: 1.5rem;
+    }
+
+    .controls {
+      margin-bottom: 1rem;
+    }
+
+    button {
+      border: none;
+      padding: 0.6rem 1.1rem;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.9);
+      color: #111;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 14px rgba(255, 255, 255, 0.9);
+    }
+
+    .card {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      max-width: 650px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 8px;
+      border-radius: 16px;
+      box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+    }
+
+    .cell {
+      background: rgba(0, 0, 0, 0.55);
+      border-radius: 12px;
+      min-height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8px;
+      font-size: 0.85rem;
+      line-height: 1.3;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.1s ease;
+      box-shadow: 0 0 6px rgba(0, 255, 200, 0.5);
+    }
+
+    .cell:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 12px rgba(173, 216, 230, 0.9);
+    }
+
+    .cell.marked {
+      background: rgba(0, 255, 150, 0.9);
+      color: #021;
+      text-shadow: none;
+      box-shadow: 0 0 16px rgba(0, 255, 180, 1);
+      font-weight: 700;
+    }
+
+    .cell.free {
+      background: rgba(255, 255, 255, 0.95);
+      color: #222;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 0.8rem;
+      box-shadow: 0 0 18px rgba(255, 255, 255, 0.9);
+      cursor: default;
+    }
+
+    .footer {
+      font-size: 0.75rem;
+      margin-top: 1rem;
+      opacity: 0.8;
+    }
+
+    @media (max-width: 600px) {
+      .card {
+        max-width: 100%;
+      }
+      .cell {
+        min-height: 70px;
+        font-size: 0.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <h1>Glow Night Bingo</h1>
+    <div class="subtitle">
+      Tap a square when you hear or see it. First to a row, column, or diagonal wins!
+    </div>
+
+    <div class="controls">
+      <button id="newCardBtn">New Card</button>
+    </div>
+
+    <div id="bingoCard" class="card"></div>
+
+    <div class="footer">
+      Pro tip: screenshot your card before you start so you can prove you won. ✨
+    </div>
+  </div>
+
+  <script>
+    const bingoItems = [
+      "I know I RSVP\u2019d",
+      "Someone before 5",
+      "I didn\u2019t want to come at 7",
+      "I told the lady on the phone 6",
+      "Tacky xmas gear",
+      "Santa Claus hat",
+      "Reindeer antlers",
+      "Light up necklaces",
+      "Cheese to go",
+      "Complaints about food",
+      "Bells",
+      "Overserved",
+      "Parking",
+      "Overdressed",
+      "Underdressed",
+      "Lost",
+      "Matching outfits",
+      "Selfie by the lights",
+      "Frozen fingers",
+      "Glitter everywhere",
+      "Hot chocolate run",
+      "Kids past bedtime",
+      "Someone humming carols",
+      "Waiting in the bathroom line"
+    ];
+
+    const FREE_TEXT = "FREE SPACE";
+
+    function shuffle(array) {
+      const arr = array.slice();
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function buildCard() {
+      const cardEl = document.getElementById("bingoCard");
+      cardEl.innerHTML = "";
+
+      // Shuffle items and take first 24 (center is free)
+      const shuffled = shuffle(bingoItems).slice(0, 24);
+
+      let itemIndex = 0;
+
+      for (let row = 0; row < 5; row++) {
+        for (let col = 0; col < 5; col++) {
+          const cell = document.createElement("div");
+          cell.classList.add("cell");
+
+          const isCenter = row === 2 && col === 2;
+
+          if (isCenter) {
+            cell.textContent = FREE_TEXT;
+            cell.classList.add("free", "marked"); // auto-mark free space
+          } else {
+            cell.textContent = shuffled[itemIndex];
+            itemIndex++;
+
+            cell.addEventListener("click", () => {
+              cell.classList.toggle("marked");
+            });
+          }
+
+          cardEl.appendChild(cell);
+        }
+      }
+    }
+
+    document.getElementById("newCardBtn").addEventListener("click", buildCard);
+
+    // Build the first card on load
+    buildCard();
+  </script>
+</body>
+</html>
